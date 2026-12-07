@@ -10,6 +10,7 @@ import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.dysrupit.ani.utils.AuthManager
+import com.dysrupit.ani.utils.formatScanTime
 
 class ScanFragment : Fragment() {
 
@@ -55,7 +56,7 @@ class ScanFragment : Fragment() {
                 view.findViewById<TextView>(R.id.tvLastDisease).text = "${lastItem.disease} — ${lastItem.crop}"
                 
                 val confidenceStr = getString(R.string.tiwala_label, "${lastItem.confidence}%")
-                view.findViewById<TextView>(R.id.tvLastDetails).text = "$confidenceStr · ${lastItem.timestamp}"
+                view.findViewById<TextView>(R.id.tvLastDetails).text = "$confidenceStr · ${formatScanTime(lastItem.timestamp)}"
                 
                 view.findViewById<View>(R.id.cardLastScan).setOnClickListener {
                     val intent = Intent(requireContext(), ResultActivity::class.java).apply {
@@ -67,6 +68,10 @@ class ScanFragment : Fragment() {
                     }
                     startActivity(intent)
                 }
+            } else {
+                view.findViewById<TextView>(R.id.tvLastDisease).setText(R.string.home_no_scans)
+                view.findViewById<TextView>(R.id.tvLastDetails).setText(R.string.home_no_scans_hint)
+                view.findViewById<View>(R.id.cardLastScan).setOnClickListener(null)
             }
         }
     }

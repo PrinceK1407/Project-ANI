@@ -305,6 +305,7 @@ def get_history(
         FROM `{CB_BUCKET}`._default._default
         WHERE type = $type
         AND user_id = $user_id
+        AND classification_state = $state
         ORDER BY timestamp DESC
         LIMIT $limit
     """
@@ -314,6 +315,7 @@ def get_history(
             named_parameters={
                 "type": "scan_result",
                 "user_id": account["user_id"],
+                "state": "classified",
                 "limit": limit,
             }
         ),

@@ -12,6 +12,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.dysrupit.ani.utils.HistoryItem
+import com.dysrupit.ani.utils.formatScanTime
 
 class HistoryFragment : Fragment() {
 
@@ -97,15 +98,7 @@ class HistoryFragment : Fragment() {
             holder.diagnosis.text = getString(R.string.payment_item, item.disease, item.crop)
             holder.confidence.text = "${item.confidence}%"
             
-            val displayTime = if (item.timestamp.contains("T")) {
-                val parts = item.timestamp.split("T")
-                if (parts.size > 1) {
-                    val timeParts = parts[1].split(".")
-                    "${parts[0]}, ${timeParts[0]}"
-                } else parts[0]
-            } else item.timestamp
-            
-            holder.timestamp.text = displayTime
+            holder.timestamp.text = formatScanTime(item.timestamp)
 
             // Dynamic colors based on disease
             when {

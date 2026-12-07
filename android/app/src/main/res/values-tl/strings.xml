@@ -58,6 +58,8 @@
     <string name="talaan">Mga Tala</string>
     <string name="history_empty">Wala pang scan. Pindutin ang camera sa Home para masuri ang iyong unang pananim.</string>
     <string name="history_load_error">Hindi ma-load ang mga tala. Suriin ang iyong koneksyon at subukang muli.</string>
+    <string name="home_no_scans">Wala pang scan</string>
+    <string name="home_no_scans_hint">Pindutin ang Kumuha ng Larawan para suriin ang iyong pananim.</string>
     <string name="high">Mataas</string>
     <string name="moderate">Katamtaman</string>
     <string name="recent_diagnoses">MGA KAMAKAILANG SURI</string>
