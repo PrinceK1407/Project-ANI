@@ -58,6 +58,8 @@
     <string name="talaan">History</string>
     <string name="history_empty">No scans yet. Tap the camera on Home to diagnose your first crop.</string>
     <string name="history_load_error">Couldn\'t load records. Check your connection and try again.</string>
+    <string name="home_no_scans">No scans yet</string>
+    <string name="home_no_scans_hint">Tap Take a Photo to check your crop.</string>
     <string name="high">High</string>
     <string name="moderate">Moderate</string>
     <string name="recent_diagnoses">RECENT DIAGNOSES</string>
