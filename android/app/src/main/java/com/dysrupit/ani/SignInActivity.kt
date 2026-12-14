@@ -46,6 +46,12 @@ class SignInActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            if (!AuthManager.isValidPin(password)) {
+                etPassword.error = getString(R.string.error_pin_format)
+                etPassword.requestFocus()
+                return@setOnClickListener
+            }
+
             val button = findViewById<Button>(R.id.btnSignIn)
             button.isEnabled = false
             lifecycleScope.launch {

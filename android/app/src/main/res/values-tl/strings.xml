@@ -14,6 +14,7 @@
     <string name="crops_label">MGA TANIM</string>
     <string name="pin_label">PIN</string>
     <string name="create_pin_label">LUMIKHA NG PIN</string>
+    <string name="confirm_pin_label">ULITIN ANG PIN</string>
 
     <!-- Hints -->
     <string name="full_name_hint">hal. Ver Santos</string>
@@ -67,6 +68,11 @@
 
     <!-- Validation / Toast Messages -->
     <string name="error_fill_fields">Pakiusap punan ang lahat ng patlang.</string>
+    <string name="error_pin_format">Ang PIN ay dapat eksaktong 4 na numero.</string>
+    <string name="pin_mismatch_title">Hindi magkatugma ang PIN</string>
+    <string name="pin_mismatch_message">Iba ang inulit mong PIN sa ginawa mong PIN. Pakilagay ang parehong 4 na numerong PIN sa dalawang kahon.</string>
+    <string name="pin_mismatch_retry">Ulitin ang PIN</string>
+    <string name="pin_mismatch_start_over">Magsimula muli</string>
     <string name="error_invalid_auth">Maling numero/email o password.</string>
     <string name="signup_success">Matagumpay na nakapag-sign up!</string>
     <string name="error_select_crop">Pumili man lang ng isang tanim.</string>

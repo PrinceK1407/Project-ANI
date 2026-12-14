@@ -114,6 +114,7 @@
             android:hint=". . . ."
             android:textColor="#2C2C2C"
             android:inputType="numberPassword"
+            android:maxLength="4"
             android:letterSpacing="1" />
 
         <TextView

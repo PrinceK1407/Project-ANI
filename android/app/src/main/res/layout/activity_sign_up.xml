@@ -314,6 +314,33 @@
                 android:textColorHint="@color/text_hint"
                 android:textColor="#2C2C2C"
                 android:inputType="numberPassword"
+                android:maxLength="4"
+                android:letterSpacing="1.2" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/confirm_pin_label"
+                android:textColor="@color/ani_dark_green"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.05"
+                android:layout_marginTop="16dp" />
+
+            <EditText
+                android:id="@+id/etConfirmPassword"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_signup_input"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="16dp"
+                android:layout_marginTop="8dp"
+                android:textSize="16sp"
+                android:hint=". . . ."
+                android:textColorHint="@color/text_hint"
+                android:textColor="#2C2C2C"
+                android:inputType="numberPassword"
+                android:maxLength="4"
                 android:letterSpacing="1.2" />
 
             <!-- Terms & Conditions Notice -->

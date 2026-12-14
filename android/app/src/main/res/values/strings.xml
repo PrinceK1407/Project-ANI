@@ -14,6 +14,7 @@
     <string name="crops_label">CROPS</string>
     <string name="pin_label">PIN</string>
     <string name="create_pin_label">CREATE PIN</string>
+    <string name="confirm_pin_label">RE-ENTER PIN</string>
 
     <!-- Hints -->
     <string name="full_name_hint">e.g. Ver Santos</string>
@@ -67,6 +68,11 @@
 
     <!-- Validation / Toast Messages -->
     <string name="error_fill_fields">Please fill in all fields.</string>
+    <string name="error_pin_format">PIN must be exactly 4 digits.</string>
+    <string name="pin_mismatch_title">PINs do not match</string>
+    <string name="pin_mismatch_message">The PIN you re-entered is different from the PIN you created. Please enter the same 4-digit PIN in both boxes.</string>
+    <string name="pin_mismatch_retry">Re-enter PIN</string>
+    <string name="pin_mismatch_start_over">Start over</string>
     <string name="error_invalid_auth">Invalid phone/email or password.</string>
     <string name="signup_success">Signed up successfully!</string>
     <string name="error_select_crop">Please select at least one crop.</string>
