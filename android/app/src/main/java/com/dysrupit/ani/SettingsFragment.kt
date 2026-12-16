@@ -439,8 +439,9 @@ class SettingsFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            if (newPin.length < 4) {
-                Toast.makeText(requireContext(), "New PIN must be at least 4 digits.", Toast.LENGTH_SHORT).show()
+            if (!AuthManager.isValidPin(newPin)) {
+                etNewPin.error = getString(R.string.error_pin_format)
+                etNewPin.requestFocus()
                 return@setOnClickListener
             }
 

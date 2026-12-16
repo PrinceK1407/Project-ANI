@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -139,6 +140,7 @@ class SignUpActivity : AppCompatActivity() {
         val etHectares = findViewById<EditText>(R.id.etHectares)
         val tvLanguageDropdown = findViewById<TextView>(R.id.tvLanguageDropdown)
         val etPassword = findViewById<EditText>(R.id.etPassword)
+        val etConfirmPassword = findViewById<EditText>(R.id.etConfirmPassword)
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
 
@@ -163,6 +165,7 @@ class SignUpActivity : AppCompatActivity() {
             val fullName = etFullName.text.toString().trim()
             val contact = etContact.text.toString().trim()
             val password = etPassword.text.toString().trim()
+            val confirmPassword = etConfirmPassword.text.toString().trim()
             val plotsInput = etPlots?.text?.toString()?.ifBlank { "3" } ?: "3"
             val hectaresInput = etHectares?.text?.toString()?.ifBlank { "0.8" } ?: "0.8"
 
@@ -172,8 +175,19 @@ class SignUpActivity : AppCompatActivity() {
                 else -> "Batangas"
             }
 
-            if (fullName.isBlank() || contact.isBlank() || password.isBlank()) {
+            if (fullName.isBlank() || contact.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
                 Toast.makeText(this, getString(R.string.error_fill_fields), Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (!AuthManager.isValidPin(password)) {
+                etPassword.error = getString(R.string.error_pin_format)
+                etPassword.requestFocus()
+                return@setOnClickListener
+            }
+
+            if (password != confirmPassword) {
+                showPinMismatchDialog(etPassword, etConfirmPassword)
                 return@setOnClickListener
             }
 
@@ -221,6 +235,31 @@ class SignUpActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.tvGoToSignIn).setOnClickListener {
             startActivity(Intent(this, SignInActivity::class.java))
+        }
+    }
+
+    private fun showPinMismatchDialog(etPin: EditText, etConfirmPin: EditText) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.pin_mismatch_title)
+            .setMessage(R.string.pin_mismatch_message)
+            .setCancelable(false)
+            .setPositiveButton(R.string.pin_mismatch_retry) { _, _ ->
+                etConfirmPin.text.clear()
+                focusWithKeyboard(etConfirmPin)
+            }
+            .setNegativeButton(R.string.pin_mismatch_start_over) { _, _ ->
+                etPin.text.clear()
+                etConfirmPin.text.clear()
+                focusWithKeyboard(etPin)
+            }
+            .show()
+    }
+
+    private fun focusWithKeyboard(field: EditText) {
+        field.requestFocus()
+        field.post {
+            getSystemService(InputMethodManager::class.java)
+                ?.showSoftInput(field, InputMethodManager.SHOW_IMPLICIT)
         }
     }
 

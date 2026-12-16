@@ -29,6 +29,12 @@ object AuthManager {
     private val CURRENT_USER_KEY = stringPreferencesKey("current_user")
     private val ACCESS_TOKEN_KEY = stringPreferencesKey("access_token")
 
+    const val PIN_LENGTH = 4
+    private val PIN_REGEX = Regex("^[0-9]{$PIN_LENGTH}$")
+
+    /** A valid PIN is exactly [PIN_LENGTH] ASCII digits. */
+    fun isValidPin(pin: String): Boolean = PIN_REGEX.matches(pin)
+
     suspend fun signUp(context: Context, user: AniUser): Result<AniUser> =
         withContext(Dispatchers.IO) {
             try {

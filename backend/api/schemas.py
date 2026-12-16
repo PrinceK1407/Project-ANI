@@ -1,11 +1,14 @@
 from pydantic import BaseModel, Field
 
 
+PIN_PATTERN = r"^[0-9]{4}$"
+
+
 class SignUpRequest(BaseModel):
     fullName: str = Field(min_length=1, max_length=200)
     contact: str = Field(min_length=1, max_length=200)
     address: str = Field(default="", max_length=500)
-    password: str = Field(min_length=4, max_length=128)
+    password: str = Field(pattern=PIN_PATTERN)
     plots: str = Field(default="3", max_length=32)
     hectares: str = Field(default="0.8", max_length=32)
     crops: str = Field(default="", max_length=500)
@@ -18,7 +21,7 @@ class SignInRequest(BaseModel):
 
 class ChangePasswordRequest(BaseModel):
     currentPassword: str = Field(min_length=1, max_length=128)
-    newPassword: str = Field(min_length=4, max_length=128)
+    newPassword: str = Field(pattern=PIN_PATTERN)
 
 
 class UserProfile(BaseModel):
