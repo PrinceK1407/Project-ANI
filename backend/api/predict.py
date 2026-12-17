@@ -5,6 +5,7 @@ from PIL.Image import open as _PIL_IMAGE_OPEN
 from ultralytics import YOLO
 
 from .config import MAX_IMAGE_PIXELS, MODEL_PATH
+from .timing import timed
 
 MIN_PREDICTION_CONFIDENCE = 0.70
 PEST_LABELS = {
@@ -110,20 +111,25 @@ def run_prediction(
     image_bytes: bytes,
     selected_crop: str = "Rice",
     scan_mode: str = "disease",
+    timings: dict | None = None,
 ) -> dict:
-    try:
-        with _PIL_IMAGE_OPEN(BytesIO(image_bytes)) as image:
-            if image.width * image.height > MAX_IMAGE_PIXELS:
-                raise InvalidImageError(
-                    f"Image dimensions exceed the {MAX_IMAGE_PIXELS}-pixel limit"
-                )
-            image.verify()
-        with _PIL_IMAGE_OPEN(BytesIO(image_bytes)) as image:
-            img = image.convert("RGB")
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
-        raise InvalidImageError("Upload must be a valid, supported image") from exc
+    timings = {} if timings is None else timings
+    with timed(timings, "decode_ms"):
+        try:
+            with _PIL_IMAGE_OPEN(BytesIO(image_bytes)) as image:
+                if image.width * image.height > MAX_IMAGE_PIXELS:
+                    raise InvalidImageError(
+                        f"Image dimensions exceed the {MAX_IMAGE_PIXELS}-pixel limit"
+                    )
+                image.verify()
+            with _PIL_IMAGE_OPEN(BytesIO(image_bytes)) as image:
+                img = image.convert("RGB")
+        except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
+            raise InvalidImageError("Upload must be a valid, supported image") from exc
 
-    results = model(img)[0]
+    with timed(timings, "inference_ms"):
+        results = model(img)[0]
+    timings["yolo_speed"] = {step: round(ms, 1) for step, ms in results.speed.items()}
     if results.probs is None:
         raise RuntimeError("Configured YOLO model does not return classification results")
 
