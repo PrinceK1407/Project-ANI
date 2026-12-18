@@ -2,6 +2,7 @@ import base64
 import json
 import logging
 import os
+import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -35,6 +36,7 @@ from .predict import (
     run_prediction,
 )
 from .recommendation import get_recommendation_safe
+from .timing import elapsed_ms, timed, timing_logger
 from .schemas import (
     AuthResponse,
     ChangePasswordRequest,
@@ -105,6 +107,35 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+PREDICT_TIMING_FIELDS = (
+    "scan_id", "crop", "mode", "outcome", "status_code",
+    "save_captured_ms", "decode_ms", "inference_ms", "yolo_speed",
+    "advice_ms", "advice", "final_upsert_ms", "total_ms", "request_ms",
+)
+
+
+@app.middleware("http")
+async def log_predict_timing(request: Request, call_next):
+    if request.url.path != "/predict":
+        return await call_next(request)
+    start = time.perf_counter()
+    timing = dict.fromkeys(PREDICT_TIMING_FIELDS)
+    request.state.timing = timing
+    status_code = 500  # stays 500 if an unhandled exception escapes the handler
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        return response
+    finally:
+        timing["status_code"] = status_code
+        timing["request_ms"] = elapsed_ms(start)
+        handler_start = getattr(request.state, "handler_start", None)
+        if handler_start is not None:
+            timing["total_ms"] = elapsed_ms(handler_start)
+        if timing["outcome"] is None:
+            timing["outcome"] = "error"
+        timing_logger.info("PREDICT_TIMING %s", json.dumps(timing))
 
 
 @app.get("/")
@@ -227,14 +258,19 @@ def predict(
     selected_crop: str = Query(default="Rice", max_length=100),
     account: dict = Depends(get_current_account),
 ):
+    request.state.handler_start = time.perf_counter()
+    timing = request.state.timing
+    timing.update(crop=selected_crop, mode=scan_mode)
     image_bytes = file.file.read(MAX_IMAGE_BYTES + 1)
     if len(image_bytes) > MAX_IMAGE_BYTES:
+        timing["outcome"] = "too_large"
         raise HTTPException(
             status_code=413,
             detail=f"Image exceeds the {MAX_IMAGE_BYTES}-byte upload limit",
         )
 
     scan_id = str(uuid.uuid4())
+    timing["scan_id"] = scan_id
     timestamp = datetime.now(timezone.utc).isoformat()
     scan_doc = {
         "type": "scan_result",
@@ -256,20 +292,23 @@ def predict(
     }
     collection = request.app.state.collection
     try:
-        collection.insert(f"scan::{scan_id}", scan_doc)
+        with timed(timing, "save_captured_ms"):
+            collection.insert(f"scan::{scan_id}", scan_doc)
     except Exception as exc:
         logger.exception("Unable to save captured image")
         raise HTTPException(status_code=503, detail="Could not save captured image.") from exc
 
     try:
-        result = run_prediction(image_bytes, selected_crop, scan_mode)
+        result = run_prediction(image_bytes, selected_crop, scan_mode, timings=timing)
     except InvalidImageError as exc:
         scan_doc.update({
             "status": "invalid_image",
             "classification_state": "failed",
             "failure_reason": str(exc),
         })
-        collection.upsert(f"scan::{scan_id}", scan_doc)
+        with timed(timing, "final_upsert_ms"):
+            collection.upsert(f"scan::{scan_id}", scan_doc)
+        timing["outcome"] = "invalid_image"
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except NoSuitablePredictionError as exc:
         scan_doc.update({
@@ -277,15 +316,19 @@ def predict(
             "classification_state": "failed",
             "failure_reason": exc.reason,
         })
-        collection.upsert(f"scan::{scan_id}", scan_doc)
+        with timed(timing, "final_upsert_ms"):
+            collection.upsert(f"scan::{scan_id}", scan_doc)
+        timing["outcome"] = f"rejected:{exc.reason}"
         raise HTTPException(status_code=422, detail=exc.reason) from exc
 
-    recommendations = get_recommendation_safe(
-        crop=result["crop"],
-        disease_label=result["detections"]["disease"]["label"],
-        disease_confidence=result["detections"]["disease"]["confidence_raw"] / 100,
-        location=location,
-    )
+    with timed(timing, "advice_ms"):
+        recommendations = get_recommendation_safe(
+            crop=result["crop"],
+            disease_label=result["detections"]["disease"]["label"],
+            disease_confidence=result["detections"]["disease"]["confidence_raw"] / 100,
+            location=location,
+            timings=timing,
+        )
     result["recommendations"] = recommendations
     result.pop("top_label", None)
 
@@ -301,11 +344,13 @@ def predict(
         "recommendations": recommendations,
     })
     try:
-        collection.upsert(f"scan::{scan_id}", scan_doc)
+        with timed(timing, "final_upsert_ms"):
+            collection.upsert(f"scan::{scan_id}", scan_doc)
     except Exception as exc:
         logger.exception("Unable to save classification result")
         raise HTTPException(status_code=503, detail="Could not save classification result.") from exc
 
+    timing["outcome"] = "classified"
     return result
 
 

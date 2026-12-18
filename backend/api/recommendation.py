@@ -55,15 +55,21 @@ def get_recommendation_safe(
     crop: str,
     disease_label: str,
     disease_confidence: float,
-    location: str = "Philippines"
+    location: str = "Philippines",
+    timings: dict | None = None,
 ) -> dict:
     try:
-        return get_recommendation(
+        recommendation = get_recommendation(
             crop, disease_label, disease_confidence, location
         )
-    except Exception:
+    except Exception as exc:
         logger.exception("Ollama recommendation failed")
+        if timings is not None:
+            timings["advice"] = f"fallback:{type(exc).__name__}"
         return {
             "disease":    {"action": "Consult your local agricultural officer", "urgency": "medium", "product": "N/A"},
             "general_advice": "Please consult your nearest DA extension office for guidance."
         }
+    if timings is not None:
+        timings["advice"] = "ok"
+    return recommendation
